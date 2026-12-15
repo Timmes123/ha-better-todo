@@ -4,7 +4,7 @@
  */
 
 // Must match manifest.json — CI checks it. Used to detect a stale cached card.
-const CARD_VERSION = "1.2.0";
+const CARD_VERSION = "1.2.0-notif.1";
 
 // Past this many days a day count stops being readable ("1095 d overdue"),
 // so the badge shows the actual date instead.
@@ -674,7 +674,12 @@ class BetterTodoCard extends HTMLElement {
       // subscribe pushes the initial state itself — no separate get_data,
       // so there is no gap between fetch and subscribe.
       const sub = this._hass.connection.subscribeMessage(
-        (data) => { this._data = data; this._error = null; this._render(); },
+        (data) => {
+          this._data = data;
+          this._error = null;
+          this._render();
+          this._maybeOpenDeepLink();
+        },
         { type: "better_todo/subscribe" }
       );
       await sub;
@@ -686,11 +691,58 @@ class BetterTodoCard extends HTMLElement {
       this._sub = sub;
       this._error = null;
       this._retryDelay = null;
+      this._maybeOpenDeepLink();
     } catch (e) {
       this._error = e;
       this._scheduleRetry();
     } finally {
       this._connecting = false;
+      this._render();
+    }
+  }
+
+  // Companion reminder tap opens /…?bt_task=<id> (or #bt_task=<id>). The
+  // first card on the page that knows the task opens its edit dialog once.
+  _readDeepLinkTaskId() {
+    try {
+      const q = new URLSearchParams(window.location.search || "");
+      let id = q.get("bt_task");
+      if (id) return id;
+      const raw = (window.location.hash || "").replace(/^#/, "");
+      if (!raw) return null;
+      if (raw.startsWith("bt_task=")) {
+        return decodeURIComponent(raw.slice("bt_task=".length).split("&")[0] || "") || null;
+      }
+      return new URLSearchParams(raw).get("bt_task");
+    } catch {
+      return null;
+    }
+  }
+
+  _clearDeepLinkFromUrl() {
+    try {
+      const url = new URL(window.location.href);
+      if (!url.searchParams.has("bt_task") && !(url.hash || "").includes("bt_task=")) return;
+      url.searchParams.delete("bt_task");
+      if ((url.hash || "").includes("bt_task=")) url.hash = "";
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch { /* ignore */ }
+  }
+
+  _maybeOpenDeepLink() {
+    if (!this._data || this._dialog || !this.isConnected) return;
+    const taskId = this._readDeepLinkTaskId();
+    if (!taskId) return;
+    // One dialog per page load, even when several cards share the view.
+    if (window.__betterTodoDeepLink === taskId) return;
+    const task = this._task(taskId);
+    if (!task) return;
+    window.__betterTodoDeepLink = taskId;
+    this._clearDeepLinkFromUrl();
+    if (this._config.allow_edit !== false) {
+      this._openTaskDialog(task);
+    } else {
+      this._ui.expanded = taskId;
       this._render();
     }
   }

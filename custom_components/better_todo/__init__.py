@@ -15,7 +15,12 @@ from homeassistant.helpers.event import (
 )
 from homeassistant.loader import async_get_integration
 
-from .const import DOMAIN, FEATURE_CALENDAR, FEATURE_TODO_MIRROR
+from .const import (
+    DOMAIN,
+    EVENT_MOBILE_APP_NOTIFICATION_ACTION,
+    FEATURE_CALENDAR,
+    FEATURE_TODO_MIRROR,
+)
 from .frontend import async_setup_frontend
 from .llm_api import async_register_llm_api
 from .manager import BetterTodoManager
@@ -97,6 +102,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         async_track_state_change_filtered(
             hass, TrackStates(False, set(), {"person"}), manager.async_person_changed
         ).async_remove
+    )
+    # Companion App actionable notification: "Mark done" on a task reminder.
+    entry.async_on_unload(
+        hass.bus.async_listen(
+            EVENT_MOBILE_APP_NOTIFICATION_ACTION, manager.async_notification_action
+        )
     )
 
     manager.notify()
