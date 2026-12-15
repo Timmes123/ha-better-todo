@@ -64,6 +64,15 @@ LOCATION_MODES = [LOCATION_MODE_INSIDE, LOCATION_MODE_OUTSIDE]
 CONF_NOTIFY_TARGETS = "notify_targets"  # {person_entity_id: notify service name}
 CONF_NOTIFY_UNASSIGNED_ALL = "notify_unassigned_all"
 NOTIFY_NONE = "-"
+# Companion App deep link: dashboard/view path opened when a reminder is
+# tapped. The card reads ?bt_task=<id> (or #bt_task=<id>) and opens the task.
+CONF_NOTIFICATION_DASHBOARD = "notification_dashboard"
+DEFAULT_NOTIFICATION_DASHBOARD = "/lovelace/better-todo"
+# Stable per-task tag / action-id prefixes for Companion actionable notifies.
+NOTIFICATION_TAG_PREFIX = "better_todo_"
+NOTIFICATION_ACTION_DONE_PREFIX = "BETTER_TODO_DONE_"
+# Companion App posts this event when a notification action button is used.
+EVENT_MOBILE_APP_NOTIFICATION_ACTION = "mobile_app_notification_action"
 # Clock format of times in notification texts. The backend cannot see the
 # per-user 12/24-hour profile setting (the card follows that one itself).
 CONF_TIME_FORMAT = "time_format"

@@ -52,16 +52,18 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Service de notification par personne. Les rappels et le résumé quotidien sont envoyés aux personnes attribuées. Le tiret signifie : aucune notification pour cette personne. Les tâches hebdomadaires et mensuelles n'apparaissent dans le résumé que peu avant la fin de leur période.",
+        "description": "Service de notification par personne. Les rappels et le résumé quotidien sont envoyés aux personnes attribuées. Le tiret signifie : aucune notification pour cette personne. Les tâches hebdomadaires et mensuelles n'apparaissent dans le résumé que peu avant la fin de leur période. Chaque rappel inclut un bouton Terminé et ouvre le tableau de bord ci-dessous au toucher.",
         "data": {
           "notify_unassigned_all": "Envoyer les tâches sans attribution à toutes les personnes configurées",
           "summary_enabled": "Envoyer un résumé quotidien des tâches ouvertes",
           "summary_time": "Heure du résumé",
           "summary_persistent": "Afficher aussi le résumé dans le centre de notifications de HA",
-          "time_format": "Format de l'heure dans les notifications"
+          "time_format": "Format de l'heure dans les notifications",
+          "notification_dashboard": "Chemin du tableau de bord ouvert au toucher du rappel"
         },
         "data_description": {
-          "time_format": "La carte suit le réglage 12/24 heures du profil de chaque utilisateur."
+          "time_format": "La carte suit le réglage 12/24 heures du profil de chaque utilisateur.",
+          "notification_dashboard": "Chemin frontend HA avec une carte Better ToDo, p.ex. /lovelace/better-todo ou /better-todo/aufgaben. Laisser vide pour ne pas ouvrir de vue au toucher. L'id de la tâche est ajouté en ?bt_task=…"
         }
       },
       "voice": {
