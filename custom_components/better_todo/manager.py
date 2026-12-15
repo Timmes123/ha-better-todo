@@ -61,6 +61,7 @@ from .notifications import (
     dashboard_from_options,
     parse_done_action,
     reminder_notify_payload,
+    summary_notify_payload,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -1452,7 +1453,9 @@ class BetterTodoManager:
                 title = "1 open task" if n == 1 else f"{n} open tasks"
             try:
                 await self.hass.services.async_call(
-                    "notify", service, {"title": title, "message": "\n".join(lines)}
+                    "notify",
+                    service,
+                    summary_notify_payload(title=title, message="\n".join(lines)),
                 )
             except Exception:  # noqa: BLE001 - one broken target must not stop the rest
                 _LOGGER.exception("Could not send summary via notify.%s", service)

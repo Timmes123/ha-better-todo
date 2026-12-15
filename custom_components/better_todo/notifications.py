@@ -13,6 +13,7 @@ from .const import (
     DEFAULT_NOTIFICATION_DASHBOARD,
     NOTIFICATION_ACTION_DONE_PREFIX,
     NOTIFICATION_TAG_PREFIX,
+    SUMMARY_NOTIFICATION_ID,
 )
 
 # Button labels for the "Mark done" action, keyed by _lang() codes.
@@ -21,6 +22,9 @@ DONE_ACTION_TITLE = {
     "fr": "Terminé",
     "en": "Mark done",
 }
+
+# Android Companion notification channel for Better ToDo pushes.
+NOTIFICATION_CHANNEL = "Better ToDo rappels"
 
 
 def notification_tag(task_id: str) -> str:
@@ -57,6 +61,14 @@ def task_open_path(dashboard: str | None, task_id: str) -> str | None:
     return f"{path}{sep}bt_task={task_id}"
 
 
+def ensure_immediate_delivery(data: dict[str, Any]) -> dict[str, Any]:
+    """Android FCM: deliver now (ttl 0) at high priority unless already set."""
+    data.setdefault("ttl", 0)
+    if "priority" not in data:
+        data["priority"] = "high"
+    return data
+
+
 def reminder_notify_payload(
     *,
     title: str,
@@ -67,13 +79,17 @@ def reminder_notify_payload(
 ) -> dict[str, Any]:
     """Full ``notify`` service data for one task reminder.
 
-    Includes a stable ``tag``, a localized Mark-done action, and both
-    Android (``clickAction``) and iOS (``url``) tap targets when a dashboard
-    path is configured.
+    Includes a stable ``tag``, a localized Mark-done action, Android/iOS
+    immediate-delivery fields, and both Android (``clickAction``) and iOS
+    (``url``) tap targets when a dashboard path is configured.
     """
     tag = notification_tag(task_id)
     data: dict[str, Any] = {
         "tag": tag,
+        "group": tag,
+        "channel": NOTIFICATION_CHANNEL,
+        "importance": "high",
+        "push": {"interruption-level": "time-sensitive"},
         "actions": [
             {
                 "action": done_action_id(task_id),
@@ -85,15 +101,30 @@ def reminder_notify_payload(
     if open_path:
         data["clickAction"] = open_path
         data["url"] = open_path
+    ensure_immediate_delivery(data)
     return {"title": title, "message": message, "data": data}
 
 
 def clear_notify_payload(task_id: str) -> dict[str, Any]:
     """``notify`` service data that dismisses a task's Companion notification."""
+    data: dict[str, Any] = {"tag": notification_tag(task_id)}
+    ensure_immediate_delivery(data)
     return {
         "message": "clear_notification",
-        "data": {"tag": notification_tag(task_id)},
+        "data": data,
     }
+
+
+def summary_notify_payload(*, title: str, message: str) -> dict[str, Any]:
+    """``notify`` service data for the daily open-task summary."""
+    data: dict[str, Any] = {
+        "tag": SUMMARY_NOTIFICATION_ID,
+        "group": SUMMARY_NOTIFICATION_ID,
+        "channel": NOTIFICATION_CHANNEL,
+        "importance": "high",
+    }
+    ensure_immediate_delivery(data)
+    return {"title": title, "message": message, "data": data}
 
 
 def dashboard_from_options(options: dict | None) -> str:
