@@ -4,7 +4,7 @@
  */
 
 // Must match manifest.json — CI checks it. Used to detect a stale cached card.
-const CARD_VERSION = "1.2.0-notif.2";
+const CARD_VERSION = "1.2.0";
 
 // Past this many days a day count stops being readable ("1095 d overdue"),
 // so the badge shows the actual date instead.
@@ -625,6 +625,12 @@ class BetterTodoCard extends HTMLElement {
 
   connectedCallback() {
     if (this._hass && !this._sub) this._connect();
+    // A reminder tapped while this view is already open only changes the URL.
+    if (!this._onLocation) {
+      this._onLocation = () => this._maybeOpenDeepLink();
+      window.addEventListener("location-changed", this._onLocation);
+      window.addEventListener("popstate", this._onLocation);
+    }
     // Re-render when the (HA-timezone) day changes so due/overdue badges and
     // the "due soon" filter stay correct on a display left open overnight.
     if (!this._dayTimer) {
@@ -640,6 +646,11 @@ class BetterTodoCard extends HTMLElement {
     if (this._sub) { this._sub.then((u) => u()).catch(() => {}); this._sub = null; }
     if (this._retryTimer) { clearTimeout(this._retryTimer); this._retryTimer = null; }
     if (this._dayTimer) { clearInterval(this._dayTimer); this._dayTimer = null; }
+    if (this._onLocation) {
+      window.removeEventListener("location-changed", this._onLocation);
+      window.removeEventListener("popstate", this._onLocation);
+      this._onLocation = null;
+    }
   }
 
   get t() { return pickLang(this._hass); }
@@ -691,7 +702,7 @@ class BetterTodoCard extends HTMLElement {
       this._sub = sub;
       this._error = null;
       this._retryDelay = null;
-      this._maybeOpenDeepLink();
+      this._maybeOpenDeepLink(); // data may arrive before the card is attached
     } catch (e) {
       this._error = e;
       this._scheduleRetry();
@@ -701,45 +712,22 @@ class BetterTodoCard extends HTMLElement {
     }
   }
 
-  // Companion reminder tap opens /…?bt_task=<id> (or #bt_task=<id>). The
-  // first card on the page that knows the task opens its edit dialog once.
-  _readDeepLinkTaskId() {
-    try {
-      const q = new URLSearchParams(window.location.search || "");
-      let id = q.get("bt_task");
-      if (id) return id;
-      const raw = (window.location.hash || "").replace(/^#/, "");
-      if (!raw) return null;
-      if (raw.startsWith("bt_task=")) {
-        return decodeURIComponent(raw.slice("bt_task=".length).split("&")[0] || "") || null;
-      }
-      return new URLSearchParams(raw).get("bt_task");
-    } catch {
-      return null;
-    }
-  }
-
-  _clearDeepLinkFromUrl() {
-    try {
-      const url = new URL(window.location.href);
-      if (!url.searchParams.has("bt_task") && !(url.hash || "").includes("bt_task=")) return;
-      url.searchParams.delete("bt_task");
-      if ((url.hash || "").includes("bt_task=")) url.hash = "";
-      history.replaceState(null, "", url.pathname + url.search + url.hash);
-    } catch { /* ignore */ }
-  }
-
+  // Tapping a reminder opens the dashboard with ?bt_task=<id>. The first card
+  // that can show the task takes the id out of the URL and opens it, so the
+  // other cards stay quiet and the next tap on the same task works again.
   _maybeOpenDeepLink() {
-    if (!this._data || this._dialog || !this.isConnected) return;
-    const taskId = this._readDeepLinkTaskId();
+    if (!this._data || this._dialog || !this.isConnected || this.hidden || this.preview) return;
+    const url = new URL(window.location.href);
+    const taskId = url.searchParams.get("bt_task");
     if (!taskId) return;
-    // One dialog per page load, even when several cards share the view.
-    if (window.__betterTodoDeepLink === taskId) return;
     const task = this._task(taskId);
-    if (!task) return;
-    window.__betterTodoDeepLink = taskId;
-    this._clearDeepLinkFromUrl();
-    if (this._config.allow_edit !== false) {
+    const canEdit = this._config.allow_edit !== false;
+    // Without the edit dialog the task has to be in one of this card's lists.
+    if (task && !canEdit && !this._activeLists().some((l) => l.id === task.list_id)) return;
+    url.searchParams.delete("bt_task");
+    history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+    if (!task) return; // deleted meanwhile
+    if (canEdit) {
       this._openTaskDialog(task);
     } else {
       this._ui.expanded = taskId;
@@ -1475,6 +1463,7 @@ class BetterTodoCard extends HTMLElement {
       if (this._dialogEl !== dlg) return;
       this._dialogEl = null;
       if (this._dialog) { this._dialog = null; this._render(); }
+      this._maybeOpenDeepLink(); // a reminder tapped while the dialog was open
     });
     onWire(dlg);
     dlg.showModal();

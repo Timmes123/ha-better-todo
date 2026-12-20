@@ -42,7 +42,7 @@ Skala: von „dumme Liste" bis Vollausbau.
 | Tags | an | Schlagwörter an Aufgaben + Filter-Chips in der Karte |
 | Spiegel-Todo-Entities | an | Standard-`todo`-Entity pro Liste (Companion-App, Watch, Sprachassistenten) |
 | Kalender-Entities | an | `calendar`-Entity pro Liste; Aufgaben mit Fälligkeit erscheinen im HA-Kalender, wiederholende auf jedem Termin |
-| Benachrichtigungen | — | über Erinnerungs-Events + eigene Automation (kein eigener Schalter nötig) |
+| Benachrichtigungen | — | Notify-Ziel je Person in den Optionen, zusätzlich Erinnerungs-Events für eigene Automationen (kein eigener Schalter nötig) |
 
 **Ausgeschlossene Personen** (Options-Seite „Personen", v1.1.0, Issue #17): `person`-Entities,
 die nie zugewiesen werden (Gäste o. Ä.). Ausschlussliste statt Erlaubtliste, später
@@ -88,7 +88,15 @@ Gemeinsame Felder aller Typen:
 - `faellig_um` (optional): **Uhrzeit** zur Fälligkeit (Anzeige + Erinnerungen; die
   Wiederholungslogik rechnet weiterhin auf Tagesbasis)
 - `erinnerungen` (optional): bis zu 5 Vorlaufzeiten (Minuten vor Fälligkeit); feuern als
-  Event `better_todo_item_reminder` — Push-Benachrichtigungen baut man per Automation darauf.
+  Event `better_todo_item_reminder` und als Push an die Notify-Ziele der Personen.
+  **Push mit Aktionen** (Entscheidung 2026-12-20, PR #22), nur für Companion-App-Dienste
+  (`mobile_app_*`), alle anderen Dienste bekommen weiter reinen Text: „Erledigt"-Knopf
+  (Aktions-ID enthält Aufgabe **und** Fälligkeitsdatum, ein bereits erledigter oder
+  verschobener Termin wird ignoriert), Antippen öffnet das in den Optionen gewählte
+  Dashboard mit `?bt_task=<id>` (Standard: leer), festes `tag` je Aufgabe. Bei Erledigen,
+  Überspringen, Terminänderung und Löschen wird die Nachricht genau auf den Geräten entfernt,
+  die sie bekommen haben (persistiert in `meta.active_pushes`). Android: `priority: high`,
+  bewusst kein `ttl: 0` (Geräte ohne Verbindung würden die Erinnerung sonst nie erhalten).
   **Neustart-fest** (Entscheidung 2026-08-25): Erinnerungszeitpunkte, die in eine
   HA-Downtime fallen, werden nach dem Neustart einmalig nachgeholt (Fenster max. 48 h);
   bereits gefeuerte Erinnerungen und die Tageszusammenfassung werden persistiert

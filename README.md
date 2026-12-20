@@ -292,9 +292,9 @@ once under *Settings → Devices & Services → Better ToDo → Configure → No
 - Optionally let **tasks without an assignment** go to every configured person.
 - **Time format in notifications**: 24-hour (default) or 12-hour ("2:30 PM"). The card
   itself always follows each user's own 12/24-hour setting from their HA profile.
-- **Dashboard path opened by reminder tap**: HA frontend path that contains a Better ToDo
-  card (default `/lovelace/better-todo`). Leave empty to disable opening a view on tap.
-  The task id is appended as `?bt_task=…` so the card can open that task's edit dialog.
+- **Dashboard opened by tapping a reminder**: path of a dashboard with a Better ToDo card,
+  e.g. `/lovelace/todo`. The tapped task opens right there. Left empty, tapping just opens
+  the app.
 
 Two independent mechanisms build on that mapping:
 
@@ -306,18 +306,16 @@ the person whose turn it is). Tasks without a due **time** use 09:00 as the refe
 point. Reminders are for tasks where the exact moment matters — "trash pickup at 18:00,
 remind me 1 h before".
 
-Each Companion App reminder is **actionable** and tagged per task:
+Reminders sent to the **Companion App** (`mobile_app_…` services) can do more than inform:
 
-- **Mark done** (localized: *Terminé* / *Erledigt* / …) completes the task via the
-  `mobile_app_notification_action` event — same path as the card or the todo entity, so
-  mirrors and the Lovelace card update immediately.
-- **Tap the notification** opens the configured dashboard with `?bt_task=<id>`; the card
-  opens that task's edit dialog (or expands it when editing is disabled on the card).
-- **Completing a task anywhere** (notification action, card, HA todo UI, service call)
-  clears that task's notification on **every** configured Companion notify target via
-  `message: clear_notification` and the stable per-task `tag`. Deleting a task does the
-  same. iOS also offers its own built-in snooze actions; Better ToDo does not add a
-  custom snooze.
+- **Mark done** completes the task straight from the notification. If someone else already
+  completed or skipped it, the button does nothing, so a recurring task never loses its
+  next occurrence.
+- **Tapping** the reminder opens the task on the dashboard chosen above.
+- Once the task is completed, skipped, rescheduled or deleted, no matter where, its
+  reminder **disappears from every phone** that received it.
+
+Other notify services, including notify groups, keep getting a plain text message.
 
 ### Location condition (📍)
 

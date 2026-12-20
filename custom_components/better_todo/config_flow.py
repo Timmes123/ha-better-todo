@@ -43,7 +43,6 @@ from .const import (
     CONF_SUMMARY_TIME,
     CONF_TIME_FORMAT,
     DEFAULT_FEATURES,
-    DEFAULT_NOTIFICATION_DASHBOARD,
     DEFAULT_PRIORITY_LEVELS,
     DEFAULT_SUMMARY_TIME,
     DEFAULT_TIME_FORMAT,
@@ -52,6 +51,7 @@ from .const import (
     PRIORITY_LEVEL_CHOICES,
     TIME_FORMAT_CHOICES,
 )
+from .notifications import normalize_dashboard
 
 # Task titles listed in the "remove from tasks?" warning.
 CONFIRM_MAX_TITLES = 10
@@ -141,10 +141,6 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                 for entity_id, service in user_input.items()
                 if entity_id.startswith("person.") and service != NOTIFY_NONE
             }
-            dashboard = str(
-                user_input.get(CONF_NOTIFICATION_DASHBOARD, DEFAULT_NOTIFICATION_DASHBOARD)
-                or ""
-            ).strip()
             return self.async_create_entry(
                 data={
                     **dict(self.config_entry.options),
@@ -162,7 +158,9 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                     CONF_TIME_FORMAT: user_input.get(
                         CONF_TIME_FORMAT, DEFAULT_TIME_FORMAT
                     ),
-                    CONF_NOTIFICATION_DASHBOARD: dashboard,
+                    CONF_NOTIFICATION_DASHBOARD: normalize_dashboard(
+                        user_input.get(CONF_NOTIFICATION_DASHBOARD)
+                    ),
                 }
             )
         options = self.config_entry.options
@@ -211,12 +209,14 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                 )
             )
         )
+        # suggested_value, not default: a default would silently bring the old
+        # path back when the field is emptied.
         schema_dict[
             vol.Optional(
                 CONF_NOTIFICATION_DASHBOARD,
-                default=options.get(
-                    CONF_NOTIFICATION_DASHBOARD, DEFAULT_NOTIFICATION_DASHBOARD
-                ),
+                description={
+                    "suggested_value": options.get(CONF_NOTIFICATION_DASHBOARD, "")
+                },
             )
         ] = str
         return self.async_show_form(

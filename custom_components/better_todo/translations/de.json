@@ -52,18 +52,18 @@
       },
       "notifications": {
         "title": "Benachrichtigungen",
-        "description": "Benachrichtigungsdienst je Person. Erinnerungen und die tägliche Zusammenfassung gehen an die zugewiesenen Personen. Der Strich bedeutet: keine Benachrichtigung für diese Person. Wochen- und Monatsaufgaben erscheinen in der Zusammenfassung erst kurz vor Ende ihres Zeitraums. Jede Erinnerung enthält einen Erledigt-Button und öffnet beim Tippen das unten angegebene Dashboard.",
+        "description": "Benachrichtigungsdienst je Person. Erinnerungen und die tägliche Zusammenfassung gehen an die zugewiesenen Personen. Der Strich bedeutet: keine Benachrichtigung für diese Person. Wochen- und Monatsaufgaben erscheinen in der Zusammenfassung erst kurz vor Ende ihres Zeitraums. Erinnerungen an die Companion-App haben einen Erledigt-Knopf.",
         "data": {
           "notify_unassigned_all": "Aufgaben ohne Zuweisung an alle konfigurierten Personen melden",
           "summary_enabled": "Tägliche Zusammenfassung offener Aufgaben senden",
           "summary_time": "Uhrzeit der Zusammenfassung",
           "summary_persistent": "Zusammenfassung auch in der HA-Benachrichtigungszentrale anzeigen",
           "time_format": "Uhrzeitformat in Benachrichtigungen",
-          "notification_dashboard": "Dashboard-Pfad beim Tippen auf die Erinnerung"
+          "notification_dashboard": "Dashboard beim Antippen einer Erinnerung"
         },
         "data_description": {
           "time_format": "Die Karte richtet sich nach der 12/24-Stunden-Einstellung im Profil des jeweiligen Nutzers.",
-          "notification_dashboard": "HA-Frontend-Pfad mit einer Better-ToDo-Karte, z. B. /lovelace/better-todo oder /better-todo/aufgaben. Leer lassen, um beim Tippen keine Ansicht zu öffnen. Die Aufgaben-ID wird als ?bt_task=… angehängt."
+          "notification_dashboard": "Pfad eines Dashboards mit einer Better-ToDo-Karte, z. B. /lovelace/todo. Dort öffnet sich die angetippte Aufgabe. Leer: Antippen öffnet nur die App."
         }
       },
       "voice": {

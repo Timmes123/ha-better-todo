@@ -1,136 +1,97 @@
-"""Companion App notification helpers for Better ToDo reminders.
+"""Companion App payloads for Better ToDo notifications.
 
-Builds actionable payloads (Mark done + deep link) and parses the action
-ids that the Companion App posts back as ``mobile_app_notification_action``.
+Reminders carry a "Mark done" button, a tap target and a stable tag per task.
+Only Companion App services understand these fields, every other notify
+service keeps receiving a plain title and message.
 """
 
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit
 
 from .const import (
-    CONF_NOTIFICATION_DASHBOARD,
-    DEFAULT_NOTIFICATION_DASHBOARD,
     NOTIFICATION_ACTION_DONE_PREFIX,
     NOTIFICATION_TAG_PREFIX,
     SUMMARY_NOTIFICATION_ID,
 )
 
-# Button labels for the "Mark done" action, keyed by _lang() codes.
-DONE_ACTION_TITLE = {
-    "de": "Erledigt",
-    "fr": "Terminé",
-    "en": "Mark done",
-}
+# Button labels for the "Mark done" action, keyed by the manager's _lang().
+DONE_ACTION_TITLE = {"de": "Erledigt", "fr": "Terminé", "en": "Mark done"}
 
-# Android Companion notification channel for Better ToDo pushes.
-NOTIFICATION_CHANNEL = "Better ToDo rappels"
+# Android notification channel; also its name in the phone's settings.
+NOTIFICATION_CHANNEL = "Better ToDo"
 
 
-def notification_tag(task_id: str) -> str:
-    """Stable per-task tag so reminders can be replaced and cleared."""
-    return f"{NOTIFICATION_TAG_PREFIX}{task_id}"
+def is_companion(service: str) -> bool:
+    """True for the notify service of a Companion App device."""
+    return service.startswith("mobile_app_")
 
 
-def done_action_id(task_id: str) -> str:
-    """Action id encoded into Companion actionable notifications."""
-    return f"{NOTIFICATION_ACTION_DONE_PREFIX}{task_id}"
+def done_action_id(task_id: str, due_iso: str) -> str:
+    """Action id of the button. It names the occurrence, so a notification
+    left over on another phone can never complete the next one."""
+    return f"{NOTIFICATION_ACTION_DONE_PREFIX}{task_id}_{due_iso}"
 
 
-def parse_done_action(action: str | None) -> str | None:
-    """Return the task id if *action* is a Better ToDo 'Mark done' action."""
-    if not action or not isinstance(action, str):
+def parse_done_action(action: Any) -> tuple[str, str] | None:
+    """(task id, due date) of a 'Mark done' action, None for anything else."""
+    if not isinstance(action, str) or not action.startswith(
+        NOTIFICATION_ACTION_DONE_PREFIX
+    ):
         return None
-    if not action.startswith(NOTIFICATION_ACTION_DONE_PREFIX):
-        return None
-    task_id = action[len(NOTIFICATION_ACTION_DONE_PREFIX) :]
-    return task_id or None
+    task_id, _, due_iso = action[len(NOTIFICATION_ACTION_DONE_PREFIX):].rpartition("_")
+    return (task_id, due_iso) if task_id and due_iso else None
 
 
-def task_open_path(dashboard: str | None, task_id: str) -> str | None:
-    """Dashboard URL that opens a task (query ``bt_task``).
-
-    Empty / whitespace dashboard disables the deep link.
-    """
-    path = (dashboard if dashboard is not None else DEFAULT_NOTIFICATION_DASHBOARD).strip()
+def normalize_dashboard(value: Any) -> str:
+    """Dashboard path as entered in the options. A pasted full address is
+    reduced to its path; empty means: tapping opens no particular view."""
+    parts = urlsplit(str(value or "").strip())
+    path = parts.path.strip("/")
     if not path:
-        return None
-    if not path.startswith("/"):
-        path = f"/{path}"
-    sep = "&" if "?" in path else "?"
-    return f"{path}{sep}bt_task={task_id}"
+        return ""
+    return f"/{path}" + (f"?{parts.query}" if parts.query else "")
 
 
-def ensure_immediate_delivery(data: dict[str, Any]) -> dict[str, Any]:
-    """Android FCM: deliver now (ttl 0) at high priority unless already set."""
-    data.setdefault("ttl", 0)
-    if "priority" not in data:
-        data["priority"] = "high"
-    return data
-
-
-def reminder_notify_payload(
-    *,
-    title: str,
-    message: str,
-    task_id: str,
-    lang: str,
-    dashboard: str | None,
+def reminder_payload(
+    *, title: str, message: str, task_id: str, due_iso: str, lang: str, dashboard: str
 ) -> dict[str, Any]:
-    """Full ``notify`` service data for one task reminder.
-
-    Includes a stable ``tag``, a localized Mark-done action, Android/iOS
-    immediate-delivery fields, and both Android (``clickAction``) and iOS
-    (``url``) tap targets when a dashboard path is configured.
-    """
-    tag = notification_tag(task_id)
+    """Service data of one task reminder for a Companion App device."""
     data: dict[str, Any] = {
-        "tag": tag,
-        "group": tag,
+        "tag": f"{NOTIFICATION_TAG_PREFIX}{task_id}",
         "channel": NOTIFICATION_CHANNEL,
         "importance": "high",
+        # Wakes a dozing Android phone. Deliberately no "ttl: 0": that would
+        # discard the reminder for a phone that is offline at this moment.
+        "priority": "high",
         "push": {"interruption-level": "time-sensitive"},
         "actions": [
             {
-                "action": done_action_id(task_id),
+                "action": done_action_id(task_id, due_iso),
                 "title": DONE_ACTION_TITLE.get(lang, DONE_ACTION_TITLE["en"]),
             }
         ],
     }
-    open_path = task_open_path(dashboard, task_id)
-    if open_path:
-        data["clickAction"] = open_path
-        data["url"] = open_path
-    ensure_immediate_delivery(data)
+    if dashboard:
+        target = f"{dashboard}{'&' if '?' in dashboard else '?'}bt_task={task_id}"
+        data["clickAction"] = target  # Android
+        data["url"] = target  # iOS
     return {"title": title, "message": message, "data": data}
 
 
-def clear_notify_payload(task_id: str) -> dict[str, Any]:
-    """``notify`` service data that dismisses a task's Companion notification."""
-    data: dict[str, Any] = {"tag": notification_tag(task_id)}
-    ensure_immediate_delivery(data)
+def clear_payload(task_id: str) -> dict[str, Any]:
+    """Service data that removes a task's reminder from a device."""
     return {
         "message": "clear_notification",
-        "data": data,
+        "data": {"tag": f"{NOTIFICATION_TAG_PREFIX}{task_id}", "priority": "high"},
     }
 
 
-def summary_notify_payload(*, title: str, message: str) -> dict[str, Any]:
-    """``notify`` service data for the daily open-task summary."""
-    data: dict[str, Any] = {
-        "tag": SUMMARY_NOTIFICATION_ID,
-        "group": SUMMARY_NOTIFICATION_ID,
-        "channel": NOTIFICATION_CHANNEL,
-        "importance": "high",
+def summary_payload(*, title: str, message: str) -> dict[str, Any]:
+    """Service data of the daily summary: the new one replaces yesterday's."""
+    return {
+        "title": title,
+        "message": message,
+        "data": {"tag": SUMMARY_NOTIFICATION_ID, "priority": "high"},
     }
-    ensure_immediate_delivery(data)
-    return {"title": title, "message": message, "data": data}
-
-
-def dashboard_from_options(options: dict | None) -> str:
-    """Configured dashboard path, falling back to the default."""
-    options = options or {}
-    raw = options.get(CONF_NOTIFICATION_DASHBOARD)
-    if raw is None:
-        return DEFAULT_NOTIFICATION_DASHBOARD
-    return str(raw)

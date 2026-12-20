@@ -52,18 +52,18 @@
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Notification service per person. Reminders and the daily summary are sent to the assigned persons. The dash means: no notifications for this person. Weekly and monthly tasks only enter the summary shortly before their period ends. Each reminder includes a Mark done button and opens the dashboard below when tapped.",
+        "description": "Notification service per person. Reminders and the daily summary are sent to the assigned persons. The dash means: no notifications for this person. Weekly and monthly tasks only enter the summary shortly before their period ends. Reminders sent to the Companion App carry a Mark done button.",
         "data": {
           "notify_unassigned_all": "Send tasks without assignment to every configured person",
           "summary_enabled": "Send a daily summary of open tasks",
           "summary_time": "Summary time",
           "summary_persistent": "Also show the summary in the HA notification center",
           "time_format": "Time format in notifications",
-          "notification_dashboard": "Dashboard path opened by reminder tap"
+          "notification_dashboard": "Dashboard opened by tapping a reminder"
         },
         "data_description": {
           "time_format": "The card follows each user's own 12/24-hour profile setting.",
-          "notification_dashboard": "HA frontend path with a Better ToDo card, e.g. /lovelace/better-todo or /better-todo/aufgaben. Leave empty to disable opening a view on tap. The task id is appended as ?bt_task=…"
+          "notification_dashboard": "Path of a dashboard with a Better ToDo card, e.g. /lovelace/todo. The tapped task opens there. Empty: tapping just opens the app."
         }
       },
       "voice": {

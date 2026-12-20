@@ -65,9 +65,8 @@ CONF_NOTIFY_TARGETS = "notify_targets"  # {person_entity_id: notify service name
 CONF_NOTIFY_UNASSIGNED_ALL = "notify_unassigned_all"
 NOTIFY_NONE = "-"
 # Companion App deep link: dashboard/view path opened when a reminder is
-# tapped. The card reads ?bt_task=<id> (or #bt_task=<id>) and opens the task.
+# tapped (empty = none). The card reads ?bt_task=<id> and opens the task.
 CONF_NOTIFICATION_DASHBOARD = "notification_dashboard"
-DEFAULT_NOTIFICATION_DASHBOARD = "/lovelace/better-todo"
 # Stable per-task tag / action-id prefixes for Companion actionable notifies.
 NOTIFICATION_TAG_PREFIX = "better_todo_"
 NOTIFICATION_ACTION_DONE_PREFIX = "BETTER_TODO_DONE_"
