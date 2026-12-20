@@ -34,6 +34,7 @@ from .const import (
     CONF_LLM_AREA_LISTS,
     CONF_LLM_DEFAULT_LIST,
     CONF_LLM_PERSON_LISTS,
+    CONF_NOTIFICATION_DASHBOARD,
     CONF_NOTIFY_TARGETS,
     CONF_NOTIFY_UNASSIGNED_ALL,
     CONF_PRIORITY_LEVELS,
@@ -42,6 +43,7 @@ from .const import (
     CONF_SUMMARY_TIME,
     CONF_TIME_FORMAT,
     DEFAULT_FEATURES,
+    DEFAULT_NOTIFICATION_DASHBOARD,
     DEFAULT_PRIORITY_LEVELS,
     DEFAULT_SUMMARY_TIME,
     DEFAULT_TIME_FORMAT,
@@ -139,6 +141,10 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                 for entity_id, service in user_input.items()
                 if entity_id.startswith("person.") and service != NOTIFY_NONE
             }
+            dashboard = str(
+                user_input.get(CONF_NOTIFICATION_DASHBOARD, DEFAULT_NOTIFICATION_DASHBOARD)
+                or ""
+            ).strip()
             return self.async_create_entry(
                 data={
                     **dict(self.config_entry.options),
@@ -156,6 +162,7 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                     CONF_TIME_FORMAT: user_input.get(
                         CONF_TIME_FORMAT, DEFAULT_TIME_FORMAT
                     ),
+                    CONF_NOTIFICATION_DASHBOARD: dashboard,
                 }
             )
         options = self.config_entry.options
@@ -204,6 +211,14 @@ class BetterTodoOptionsFlow(OptionsFlowWithReload):
                 )
             )
         )
+        schema_dict[
+            vol.Optional(
+                CONF_NOTIFICATION_DASHBOARD,
+                default=options.get(
+                    CONF_NOTIFICATION_DASHBOARD, DEFAULT_NOTIFICATION_DASHBOARD
+                ),
+            )
+        ] = str
         return self.async_show_form(
             step_id="notifications", data_schema=vol.Schema(schema_dict)
         )

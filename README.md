@@ -292,6 +292,9 @@ once under *Settings → Devices & Services → Better ToDo → Configure → No
 - Optionally let **tasks without an assignment** go to every configured person.
 - **Time format in notifications**: 24-hour (default) or 12-hour ("2:30 PM"). The card
   itself always follows each user's own 12/24-hour setting from their HA profile.
+- **Dashboard path opened by reminder tap**: HA frontend path that contains a Better ToDo
+  card (default `/lovelace/better-todo`). Leave empty to disable opening a view on tap.
+  The task id is appended as `?bt_task=…` so the card can open that task's edit dialog.
 
 Two independent mechanisms build on that mapping:
 
@@ -302,6 +305,19 @@ before*. At the configured moment the assigned persons get a push (with rotation
 the person whose turn it is). Tasks without a due **time** use 09:00 as the reference
 point. Reminders are for tasks where the exact moment matters — "trash pickup at 18:00,
 remind me 1 h before".
+
+Each Companion App reminder is **actionable** and tagged per task:
+
+- **Mark done** (localized: *Terminé* / *Erledigt* / …) completes the task via the
+  `mobile_app_notification_action` event — same path as the card or the todo entity, so
+  mirrors and the Lovelace card update immediately.
+- **Tap the notification** opens the configured dashboard with `?bt_task=<id>`; the card
+  opens that task's edit dialog (or expands it when editing is disabled on the card).
+- **Completing a task anywhere** (notification action, card, HA todo UI, service call)
+  clears that task's notification on **every** configured Companion notify target via
+  `message: clear_notification` and the stable per-task `tag`. Deleting a task does the
+  same. iOS also offers its own built-in snooze actions; Better ToDo does not add a
+  custom snooze.
 
 ### Location condition (📍)
 
@@ -664,7 +680,6 @@ normal HA backups. The `todo`/`calendar` entities are read-write mirrors — del
 
 - Per-list sensors (open/due/overdue per list & person) and statistics
 - Sections inside lists, kanban view
-- Actionable notifications (complete/skip straight from the push)
 - Optional AI integration via HA `ai_task` entities (task images, suggestions)
 - External platform sync (CalDAV and similar) — deliberately last
 

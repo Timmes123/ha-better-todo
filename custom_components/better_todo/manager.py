@@ -56,6 +56,13 @@ from .const import (
     TASK_TYPES,
     TIME_FORMAT_12,
 )
+from .notifications import (
+    clear_notify_payload,
+    dashboard_from_options,
+    parse_done_action,
+    reminder_notify_payload,
+    summary_notify_payload,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -86,6 +93,10 @@ class BetterTodoManager:
         self._summary_sent: date | None = None
         self._persistent_active = False
         self._last_tick: datetime | None = None
+        # Notify services that received a reminder for a task (session memory).
+        # Clearing always also hits every configured target so a restart cannot
+        # leave a Companion notification stuck on a phone.
+        self._notification_targets: dict[str, set[str]] = {}
 
     # ------------------------------------------------------------- storage
 
@@ -740,6 +751,7 @@ class BetterTodoManager:
         self._task(task_id)  # raises if unknown
         self.data["tasks"] = [t for t in self.data["tasks"] if t["id"] != task_id]
         self._forget_fired_reminders(task_id)
+        self._schedule_clear_notifications(task_id)
         self._save_notify()
 
     def reorder_tasks(self, list_id: str, task_ids: list[str]) -> None:
@@ -815,6 +827,9 @@ class BetterTodoManager:
 
         self._history_add(task, "complete", by)
         self._fire(EVENT_COMPLETED, task, by)
+        # Any completion path (card, todo entity, service, notification action)
+        # dismisses the Companion reminder on every device that may have it.
+        self._schedule_clear_notifications(task_id)
         self._save_notify()
 
     def uncomplete_task(self, task_id: str) -> None:
@@ -1262,13 +1277,73 @@ class BetterTodoManager:
                 message = f"{task['title']} — due {date_str}"
             if due_time:
                 message += f" at {self._fmt_time(due_time, lang)}"
+        payload = reminder_notify_payload(
+            title=title,
+            message=message,
+            task_id=task["id"],
+            lang=lang,
+            dashboard=dashboard_from_options(self.entry.options),
+        )
+        sent: set[str] = set()
         for service in dict.fromkeys(services):
             try:
-                await self.hass.services.async_call(
-                    "notify", service, {"title": title, "message": message}
-                )
+                await self.hass.services.async_call("notify", service, payload)
+                sent.add(service)
             except Exception:  # noqa: BLE001 - one broken target must not stop the rest
                 _LOGGER.exception("Could not send reminder via notify.%s", service)
+        if sent:
+            self._notification_targets.setdefault(task["id"], set()).update(sent)
+
+    def _schedule_clear_notifications(self, task_id: str) -> None:
+        """Dismiss Companion reminders for *task_id* on every known target."""
+        self.hass.async_create_task(self._async_clear_task_notifications(task_id))
+
+    async def _async_clear_task_notifications(self, task_id: str) -> None:
+        """Send ``clear_notification`` with the task's tag to every target.
+
+        Uses remembered recipients plus every currently configured notify
+        service, so a completion from any UI clears the push everywhere.
+        """
+        targets = self.entry.options.get(CONF_NOTIFY_TARGETS) or {}
+        remembered = self._notification_targets.pop(task_id, set())
+        services = list(
+            dict.fromkeys(
+                [*(s for s in targets.values() if s), *remembered]
+            )
+        )
+        if not services:
+            return
+        payload = clear_notify_payload(task_id)
+        for service in services:
+            try:
+                await self.hass.services.async_call("notify", service, payload)
+            except Exception:  # noqa: BLE001 - one broken target must not stop the rest
+                _LOGGER.exception(
+                    "Could not clear notification via notify.%s", service
+                )
+
+    async def async_notification_action(self, event) -> None:
+        """Handle Companion ``mobile_app_notification_action`` (Mark done)."""
+        task_id = parse_done_action(event.data.get("action"))
+        if not task_id:
+            return
+        try:
+            self._task(task_id)
+        except BetterTodoError:
+            _LOGGER.debug(
+                "Ignoring notification action for unknown task %s", task_id
+            )
+            return
+        try:
+            self.complete_task(task_id, False)
+            _LOGGER.info("Task %s completed from notification action", task_id)
+        except BetterTodoError as err:
+            _LOGGER.warning(
+                "Could not complete task %s from notification: %s", task_id, err
+            )
+        # complete_task clears on a real completion; if the task was already
+        # done (no-op), still dismiss the push the user just tapped.
+        self._schedule_clear_notifications(task_id)
 
     # --------------------------------------------------- daily summary
 
@@ -1378,7 +1453,9 @@ class BetterTodoManager:
                 title = "1 open task" if n == 1 else f"{n} open tasks"
             try:
                 await self.hass.services.async_call(
-                    "notify", service, {"title": title, "message": "\n".join(lines)}
+                    "notify",
+                    service,
+                    summary_notify_payload(title=title, message="\n".join(lines)),
                 )
             except Exception:  # noqa: BLE001 - one broken target must not stop the rest
                 _LOGGER.exception("Could not send summary via notify.%s", service)
