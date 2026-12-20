@@ -68,7 +68,7 @@ const STR = {
     hidden_hint: "Hidden outside edit mode (\"Hide card when empty\" is on).",
     grp_display: "Display", grp_filters: "Filters", grp_badges: "Badges on tasks",
     grp_behavior: "Behavior", grp_advanced: "Advanced",
-    hide_empty_t: "Hide card when empty", allow_edit_t: "Allow edit", allow_skip_t: "Allow skip", allow_delete_t: "Allow delete", css_f: "Custom CSS",
+    hide_before_t: "Hide until due time", hide_empty_t: "Hide card when empty", allow_edit_t: "Allow edit", allow_skip_t: "Allow skip", allow_delete_t: "Allow delete", css_f: "Custom CSS",
     css_hint: "Applied inside the card, see README for class names",
     b_due: "Due date / status", b_person: "Person", b_rec: "Recurrence", b_streak: "Streak / misses",
     months_f: "Active months", task_id_t: "ID", copied: "Copied",
@@ -128,7 +128,7 @@ const STR = {
     hidden_hint: "Außerhalb des Bearbeitungsmodus ausgeblendet („Karte bei Leere ausblenden“ ist aktiv).",
     grp_display: "Anzeige", grp_filters: "Filter", grp_badges: "Badges an der Aufgabe",
     grp_behavior: "Verhalten", grp_advanced: "Erweitert",
-    hide_empty_t: "Karte bei Leere ausblenden", allow_edit_t: "Bearbeiten erlauben", allow_skip_t: "Überspringen erlauben", allow_delete_t: "Löschen erlauben", css_f: "Eigenes CSS",
+    hide_before_t: "Bis zur Uhrzeit ausblenden", hide_empty_t: "Karte bei Leere ausblenden", allow_edit_t: "Bearbeiten erlauben", allow_skip_t: "Überspringen erlauben", allow_delete_t: "Löschen erlauben", css_f: "Eigenes CSS",
     css_hint: "Wirkt innerhalb der Karte, Klassennamen siehe README",
     b_due: "Fälligkeit / Status", b_person: "Person", b_rec: "Wiederholung", b_streak: "Serie / Versäumnisse",
     months_f: "Aktive Monate", task_id_t: "ID", copied: "Kopiert",
@@ -188,7 +188,7 @@ const STR = {
     hidden_hint: "Masquée hors du mode édition (« Masquer la carte si vide » est activé).",
     grp_display: "Affichage", grp_filters: "Filtres", grp_badges: "Badges sur les tâches",
     grp_behavior: "Comportement", grp_advanced: "Avancé",
-    hide_empty_t: "Masquer la carte si vide", allow_edit_t: "Autoriser la modification", allow_skip_t: "Autoriser le saut", allow_delete_t: "Autoriser la suppression", css_f: "CSS personnalisé",
+    hide_before_t: "Masquer jusqu'à l'heure prévue", hide_empty_t: "Masquer la carte si vide", allow_edit_t: "Autoriser la modification", allow_skip_t: "Autoriser le saut", allow_delete_t: "Autoriser la suppression", css_f: "CSS personnalisé",
     css_hint: "Appliqué dans la carte, noms de classes dans le README",
     b_due: "Échéance / statut", b_person: "Personne", b_rec: "Récurrence", b_streak: "Série / oublis",
     months_f: "Mois actifs", task_id_t: "ID", copied: "Copié",
@@ -248,7 +248,7 @@ const STR = {
     hidden_hint: "Oculta fuera del modo de edición («Ocultar tarjeta si está vacía» está activado).",
     grp_display: "Visualización", grp_filters: "Filtros", grp_badges: "Insignias en las tareas",
     grp_behavior: "Comportamiento", grp_advanced: "Avanzado",
-    hide_empty_t: "Ocultar tarjeta si está vacía", allow_edit_t: "Permitir editar", allow_skip_t: "Permitir omitir", allow_delete_t: "Permitir eliminar", css_f: "CSS personalizado",
+    hide_before_t: "Ocultar hasta la hora de vencimiento", hide_empty_t: "Ocultar tarjeta si está vacía", allow_edit_t: "Permitir editar", allow_skip_t: "Permitir omitir", allow_delete_t: "Permitir eliminar", css_f: "CSS personalizado",
     css_hint: "Se aplica dentro de la tarjeta, nombres de clase en el README",
     b_due: "Vencimiento / estado", b_person: "Persona", b_rec: "Recurrencia", b_streak: "Racha / fallos",
     months_f: "Meses activos", task_id_t: "ID", copied: "Copiado",
@@ -308,7 +308,7 @@ const STR = {
     hidden_hint: "Nascosta fuori dalla modalità di modifica («Nascondi la scheda se vuota» è attivo).",
     grp_display: "Visualizzazione", grp_filters: "Filtri", grp_badges: "Badge sulle attività",
     grp_behavior: "Comportamento", grp_advanced: "Avanzate",
-    hide_empty_t: "Nascondi la scheda se vuota", allow_edit_t: "Consenti modifica", allow_skip_t: "Consenti salto", allow_delete_t: "Consenti eliminazione", css_f: "CSS personalizzato",
+    hide_before_t: "Nascondi fino all'ora di scadenza", hide_empty_t: "Nascondi la scheda se vuota", allow_edit_t: "Consenti modifica", allow_skip_t: "Consenti salto", allow_delete_t: "Consenti eliminazione", css_f: "CSS personalizzato",
     css_hint: "Applicato dentro la scheda, nomi delle classi nel README",
     b_due: "Scadenza / stato", b_person: "Persona", b_rec: "Ricorrenza", b_streak: "Serie / mancate",
     months_f: "Mesi attivi", task_id_t: "ID", copied: "Copiato",
@@ -368,7 +368,7 @@ const STR = {
     hidden_hint: "Verborgen buiten de bewerkmodus (\"Kaart verbergen als leeg\" staat aan).",
     grp_display: "Weergave", grp_filters: "Filters", grp_badges: "Badges bij taken",
     grp_behavior: "Gedrag", grp_advanced: "Geavanceerd",
-    hide_empty_t: "Kaart verbergen als leeg", allow_edit_t: "Bewerken toestaan", allow_skip_t: "Overslaan toestaan", allow_delete_t: "Verwijderen toestaan", css_f: "Eigen CSS",
+    hide_before_t: "Verbergen tot vervaltijd", hide_empty_t: "Kaart verbergen als leeg", allow_edit_t: "Bewerken toestaan", allow_skip_t: "Overslaan toestaan", allow_delete_t: "Verwijderen toestaan", css_f: "Eigen CSS",
     css_hint: "Werkt binnen de kaart, klassenamen in de README",
     b_due: "Vervaldatum / status", b_person: "Persoon", b_rec: "Herhaling", b_streak: "Reeks / gemist",
     months_f: "Actieve maanden", task_id_t: "ID", copied: "Gekopieerd",
@@ -428,7 +428,7 @@ const STR = {
     hidden_hint: "Ukryta poza trybem edycji („Ukryj kartę, gdy pusta” jest włączone).",
     grp_display: "Wyświetlanie", grp_filters: "Filtry", grp_badges: "Odznaki przy zadaniach",
     grp_behavior: "Zachowanie", grp_advanced: "Zaawansowane",
-    hide_empty_t: "Ukryj kartę, gdy pusta", allow_edit_t: "Zezwól na edycję", allow_skip_t: "Zezwól na pomijanie", allow_delete_t: "Zezwól na usuwanie", css_f: "Własny CSS",
+    hide_before_t: "Ukryj do godziny terminu", hide_empty_t: "Ukryj kartę, gdy pusta", allow_edit_t: "Zezwól na edycję", allow_skip_t: "Zezwól na pomijanie", allow_delete_t: "Zezwól na usuwanie", css_f: "Własny CSS",
     css_hint: "Działa wewnątrz karty, nazwy klas w README",
     b_due: "Termin / status", b_person: "Osoba", b_rec: "Powtarzanie", b_streak: "Seria / pominięcia",
     months_f: "Aktywne miesiące", task_id_t: "ID", copied: "Skopiowano",
@@ -555,6 +555,9 @@ class BetterTodoCard extends HTMLElement {
     this._dialog = null;
     this._dialogEl = null;
     this._drag = null;
+    // HA takes hidden cards out of the page unless they ask to stay. A card
+    // hidden by hide_when_empty has to keep running to notice new tasks.
+    this.connectedWhileHidden = true;
     // Fixed frame, dynamic content: the base style, the user's custom CSS
     // and the content container are created once. Every re-render only
     // replaces the container's innerHTML, so anything third parties (theme
@@ -582,7 +585,7 @@ class BetterTodoCard extends HTMLElement {
     this._config = {
       title: null, lists: null, tags: null, assigned: "all", sort: "smart",
       show_menu: true, show_add: true, allow_edit: true, allow_skip: true, allow_delete: true, show_completed: false, show_upcoming: false,
-      compact: false, max_height: null, confirm_complete: false, due_soon_days: 7, due_soon: false,
+      compact: false, max_height: null, confirm_complete: false, due_soon_days: 7, due_soon: false, hide_before_due_time: false,
       upcoming_days: null,
       sync_group: null, sync_person: false, filters_only: false,
       colorful: true, hide_when_empty: false, css: null,
@@ -632,13 +635,12 @@ class BetterTodoCard extends HTMLElement {
       window.addEventListener("popstate", this._onLocation);
     }
     // Re-render when the (HA-timezone) day changes so due/overdue badges and
-    // the "due soon" filter stay correct on a display left open overnight.
+    // the "due soon" filter stay correct on a display left open overnight,
+    // and when a task held back by hide_before_due_time becomes due.
     if (!this._dayTimer) {
       this._dayTimer = setInterval(() => {
-        const day = this._todayIso();
-        if (this._lastDay && day !== this._lastDay && !this._dialog) this._render();
-        this._lastDay = day;
-      }, 60000);
+        if (this._lastTimeKey && this._timeKey() !== this._lastTimeKey && !this._dialog) this._render();
+      }, 10000);
     }
   }
 
@@ -676,6 +678,35 @@ class BetterTodoCard extends HTMLElement {
     } catch {
       return toIso(new Date());
     }
+  }
+
+  _nowTime() {
+    // "HH:MM" in the HA timezone, like _todayIso().
+    const opts = { hour: "2-digit", minute: "2-digit", hourCycle: "h23" };
+    try {
+      const tz = this._hass?.config?.time_zone;
+      if (!this._clockFmt || this._clockFmtTz !== tz) {
+        this._clockFmt = new Intl.DateTimeFormat("en-GB", { ...opts, timeZone: tz });
+        this._clockFmtTz = tz;
+      }
+      return this._clockFmt.format(new Date());
+    } catch {
+      return new Date().toLocaleTimeString("en-GB", opts);
+    }
+  }
+
+  // hide_before_due_time: the task has a due time that is still ahead.
+  _beforeDueTime(task) {
+    const due = task.computed?.due;
+    if (!this._config.hide_before_due_time || !task.due_time || !due) return false;
+    const today = this._todayIso();
+    return due > today || (due === today && task.due_time > this._nowTime());
+  }
+
+  // Changes whenever passing time alone changes what the card shows.
+  _timeKey() {
+    const waiting = (this._data?.tasks || []).filter((task) => this._beforeDueTime(task));
+    return [this._todayIso(), ...waiting.map((task) => task.id)].join("|");
   }
 
   async _connect() {
@@ -716,7 +747,7 @@ class BetterTodoCard extends HTMLElement {
   // that can show the task takes the id out of the URL and opens it, so the
   // other cards stay quiet and the next tap on the same task works again.
   _maybeOpenDeepLink() {
-    if (!this._data || this._dialog || !this.isConnected || this.hidden || this.preview) return;
+    if (!this._data || this._dialog || !this.isConnected || this.closest("[hidden]") || this.preview) return;
     const url = new URL(window.location.href);
     const taskId = url.searchParams.get("bt_task");
     if (!taskId) return;
@@ -923,6 +954,16 @@ class BetterTodoCard extends HTMLElement {
     });
   }
 
+  // Visibility by state, before the person, tag and "due only" filters.
+  _stateVisible(task) {
+    const s = task.computed?.state;
+    const revealed = () => this._showUpcoming() && this._upcomingWithin(task);
+    if (s === "done") return this._showDone();
+    if (s === "hidden" || this._beforeDueTime(task)) return revealed();
+    if (s === "upcoming") return task.computed.visible || revealed();
+    return true;
+  }
+
   _allTags() {
     // Same visibility rules as _visibleTasks, minus the tag filter itself:
     // chips only offer tags the current view can actually match. Selected
@@ -932,10 +973,7 @@ class BetterTodoCard extends HTMLElement {
     const tags = new Set(this._tagFilter() || []);
     for (const task of this._data?.tasks || []) {
       if (!activeIds.includes(task.list_id)) continue;
-      const s = task.computed?.state;
-      if (s === "done" && !this._showDone()) continue;
-      if (s === "hidden" && !(this._showUpcoming() && this._upcomingWithin(task))) continue;
-      if (s === "upcoming" && !(task.computed.visible || (this._showUpcoming() && this._upcomingWithin(task)))) continue;
+      if (!this._stateVisible(task)) continue;
       if (!this._matchesPerson(task, personFilter)) continue;
       if (this._dueSoon() && !this._dueWithin(task, this._config.due_soon_days ?? 7)) continue;
       (task.tags || []).forEach((x) => tags.add(x));
@@ -960,13 +998,7 @@ class BetterTodoCard extends HTMLElement {
     const sort = this._sortMode();
     let tasks = (this._data?.tasks || [])
       .filter((t) => t.list_id === listId)
-      .filter((t) => {
-        const s = t.computed?.state;
-        if (s === "done") return this._showDone();
-        if (s === "hidden") return this._showUpcoming() && this._upcomingWithin(t);
-        if (s === "upcoming") return t.computed.visible || (this._showUpcoming() && this._upcomingWithin(t));
-        return true;
-      })
+      .filter((t) => this._stateVisible(t))
       .filter((t) => this._matchesPerson(t, personFilter));
     if (tagFilter && tagFilter.length) {
       tasks = tasks.filter((t) => (t.tags || []).some((x) => tagFilter.includes(x)));
@@ -1005,7 +1037,7 @@ class BetterTodoCard extends HTMLElement {
     // (e.g. a list reorder, also from another card) then show up right
     // away underneath. The lists dialog mirrors the same data and is
     // refreshed in place; the task dialog keeps its draft untouched.
-    this._lastDay = this._todayIso();
+    this._lastTimeKey = this._timeKey();
     const t = this.t;
     let body;
     if (this._error) {
@@ -2272,6 +2304,7 @@ class BetterTodoCardEditor extends HTMLElement {
       ["show_completed", t.show_done, false],
       ["show_upcoming", t.show_upcoming, false],
       ["due_soon", t.due_soon_t, false],
+      ["hide_before_due_time", t.hide_before_t, false],
     ];
     const badgeToggles = [
       ["show_due", t.b_due, true],

@@ -264,6 +264,12 @@ reagieren können.
   einmal angelegt, nur der Container-Inhalt wird neu gerendert — Fremd-Styles im
   Shadow-DOM überleben Updates.
 
+- (1.3.0, Issue #21, Entscheidung 2026-12-20) **Bis zur Uhrzeit ausblenden**
+  (`hide_before_due_time`, Standard aus, reine Kartenoption): Aufgaben mit Uhrzeit
+  erscheinen erst zum Fälligkeitszeitpunkt (HA-Zeitzone), auch solche mit Vorlauf; die
+  Karte aktualisiert sich dann selbst. „Kommende anzeigen" blendet sie vorher ein.
+  Überfälliges, Aufgaben ohne Uhrzeit und Erinnerungen bleiben unberührt.
+
 - (1.2.0, Issue #19, Entscheidung 2026-11-13) **Gemeinsame Filter / Sync-Gruppen**:
   Karten mit derselben `sync_group` teilen ihre Menü-Filter (Erledigte, Kommende,
   Nur fällige, Tags, Sortierung). Der Zustand liegt **im Backend** (Store-Schlüssel

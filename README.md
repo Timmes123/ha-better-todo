@@ -231,6 +231,7 @@ Automations can set the same filters, see
 | `show_upcoming` | Filters › Show upcoming | `false` | Show upcoming/hidden tasks |
 | `due_soon` | Filters › Due only | `false` | Start with the "due only" filter active |
 | `due_soon_days` | Filters › Due lead time (days) | `7` | Lead time in days for the "due only" filter |
+| `hide_before_due_time` | Filters › Hide until due time | `false` | Tasks with a due **time** stay hidden until that moment, then appear on their own; *Show upcoming* reveals them earlier. Overdue tasks, tasks without a time and reminders are not affected |
 | `upcoming_days` | Filters › Upcoming: horizon (days) | – | Horizon in days for `show_upcoming` (empty = no limit); tasks visible through their own lead window are unaffected |
 | `sync_group` | Shared filters › Sync group | – | Cards with the same group name share their menu filters on all devices, see [above](#shared-filters-across-cards-and-devices) |
 | `sync_person` | Shared filters › Also share the person filter | `false` | Share the person filter with the group as well |
