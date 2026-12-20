@@ -4,7 +4,7 @@
  */
 
 // Must match manifest.json — CI checks it. Used to detect a stale cached card.
-const CARD_VERSION = "1.3.0";
+const CARD_VERSION = "1.3.1";
 
 // Past this many days a day count stops being readable ("1095 d overdue"),
 // so the badge shows the actual date instead.
@@ -744,26 +744,17 @@ class BetterTodoCard extends HTMLElement {
   }
 
   // Tapping a reminder opens the dashboard with ?bt_task=<id>. The first card
-  // that can show the task takes the id out of the URL and opens it, so the
-  // other cards stay quiet and the next tap on the same task works again.
+  // takes the id out of the URL and shows the task, so the other cards stay
+  // quiet and the next tap on the same task works again.
   _maybeOpenDeepLink() {
     if (!this._data || this._dialog || !this.isConnected || this.closest("[hidden]") || this.preview) return;
     const url = new URL(window.location.href);
     const taskId = url.searchParams.get("bt_task");
     if (!taskId) return;
     const task = this._task(taskId);
-    const canEdit = this._config.allow_edit !== false;
-    // Without the edit dialog the task has to be in one of this card's lists.
-    if (task && !canEdit && !this._activeLists().some((l) => l.id === task.list_id)) return;
     url.searchParams.delete("bt_task");
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-    if (!task) return; // deleted meanwhile
-    if (canEdit) {
-      this._openTaskDialog(task);
-    } else {
-      this._ui.expanded = taskId;
-      this._render();
-    }
+    if (task) this._openViewDialog(task); // otherwise deleted meanwhile
   }
 
   _scheduleRetry() {
@@ -1072,6 +1063,7 @@ class BetterTodoCard extends HTMLElement {
     const hide = !!this._config.hide_when_empty && !this._error && !!this._data && this._empty && !this.preview && !only;
     this._setHidden(hide);
     if (this._dialog?.kind === "lists" && this._dialogEl?.open) this._renderManageLists();
+    if (this._dialog?.kind === "view" && this._dialogEl?.open) this._renderViewDialog();
   }
 
   _filtersOnly() { return !!this._config.filters_only && !!this._data && !this._error; }
@@ -1189,12 +1181,11 @@ class BetterTodoCard extends HTMLElement {
     return html;
   }
 
-  _renderTask(task) {
+  _badges(task) {
     const t = this.t;
     const c = task.computed || {};
     const s = c.state;
     const doneish = s === "done" || s === "period_done";
-    const expanded = this._ui.expanded === task.id;
     const badges = [];
     const timeSuffix = task.due_time ? ` · ${esc(this._fmtTime(task.due_time))}` : "";
 
@@ -1242,7 +1233,15 @@ class BetterTodoCard extends HTMLElement {
     }
     const recurring = task.type === "scheduled" || task.type === "after_completion";
     if (recurring && this._show("show_recurrence")) badges.push(`<span class="badge dim">🔁 ${esc(this._recurLabel(task))}</span>`);
+    return badges;
+  }
 
+  _renderTask(task) {
+    const t = this.t;
+    const s = task.computed?.state;
+    const doneish = s === "done" || s === "period_done";
+    const expanded = this._ui.expanded === task.id;
+    const badges = this._badges(task);
     const draggable = this._sortMode() === "manual" && !doneish;
     return `<div class="task ${doneish ? "done" : ""} ${s === "overdue" ? "overdue" : ""}" data-id="${esc(task.id)}" data-list="${esc(task.list_id)}" ${draggable ? 'draggable="true"' : ""}>
       <div class="row" data-action="expand" data-id="${esc(task.id)}">
@@ -1516,6 +1515,56 @@ class BetterTodoCard extends HTMLElement {
       return dlg;
     }
     return this._showDialog(innerHtml, onWire);
+  }
+
+  // Small window for a tapped reminder: complete first, edit only on demand.
+  _openViewDialog(task) {
+    this._dialog = { kind: "view", id: task.id };
+    this._renderViewDialog();
+  }
+
+  _renderViewDialog() {
+    const task = this._task(this._dialog.id);
+    if (!task) { this._dialogEl?.close(); return; } // deleted while open
+    const t = this.t;
+    const c = this._config;
+    const open = !["done", "period_done"].includes(task.computed?.state);
+    const badges = this._badges(task);
+    const subtasks = this._feature("subtasks") ? (task.subtasks || []) : [];
+    const html = `<div class="dlg-title">${esc(task.title)}</div>
+       ${badges.length ? `<div class="badges">${badges.join("")}</div>` : ""}
+       ${task.notes ? `<div class="notes">${esc(task.notes)}</div>` : ""}
+       ${subtasks.length ? `<div class="subtasks">${subtasks
+         .map((st) => `<label class="subtask"><input type="checkbox" data-viewsub="${esc(st.id)}" ${st.done ? "checked" : ""}> <span class="${st.done ? "st-done" : ""}">${esc(st.title)}</span></label>`)
+         .join("")}</div>` : ""}
+       ${open ? `<button class="btn primary view-done" data-x="done" autofocus>✓ ${esc(t.done)}</button>` : ""}
+       <div class="dlg-actions">
+         ${open && task.type !== "simple" && c.allow_skip !== false ? `<button class="btn" data-x="skip">${esc(t.skip)}</button>` : ""}
+         ${c.allow_edit !== false ? `<button class="btn" data-x="edit">${esc(t.edit)}</button>` : ""}
+         <button class="btn ghost" data-x="close">${esc(t.close)}</button>
+       </div>`;
+    this._updateDialog(html, (dlg) => this._wireViewDialog(dlg, task.id));
+  }
+
+  _wireViewDialog(dlg, id) {
+    dlg.addEventListener("change", (e) => {
+      const sub = e.target.dataset?.viewsub;
+      if (sub) this._wsBg({ type: "better_todo/toggle_subtask", task_id: id, subtask_id: sub, done: e.target.checked });
+    });
+    dlg.addEventListener("click", (e) => {
+      const x = e.target.closest("[data-x]")?.dataset.x;
+      if (!x) return;
+      const task = this._task(id);
+      dlg.close();
+      if (!task) return;
+      // No extra confirm_complete question: opening the window and pressing
+      // the button already are two deliberate steps.
+      if (x === "done") {
+        if (task.type === "scheduled" && (task.computed?.due_count || 0) > 1) this._openChooser(task);
+        else this._wsBg({ type: "better_todo/complete_task", task_id: id, all: true });
+      } else if (x === "skip") this._wsBg({ type: "better_todo/skip_task", task_id: id });
+      else if (x === "edit") this._openTaskDialog(task);
+    });
   }
 
   _openChooser(task) {
@@ -2225,6 +2274,8 @@ class BetterTodoCard extends HTMLElement {
       .sub-line { display: flex; align-items: center; justify-content: space-between; gap: 8px;
         color: var(--primary-text-color); font-size: 0.95em; padding: 2px 0; }
       .sub-add { display: flex; gap: 6px; margin-top: 4px; }
+      dialog .badges, dialog .notes, dialog .subtasks { margin-bottom: 12px; }
+      .view-done { width: 100%; padding: 12px; font-size: 1.05em; }
       .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
     `;
   }

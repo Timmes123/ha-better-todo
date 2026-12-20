@@ -93,7 +93,9 @@ Gemeinsame Felder aller Typen:
   (`mobile_app_*`), alle anderen Dienste bekommen weiter reinen Text: „Erledigt"-Knopf
   (Aktions-ID enthält Aufgabe **und** Fälligkeitsdatum, ein bereits erledigter oder
   verschobener Termin wird ignoriert), Antippen öffnet das in den Optionen gewählte
-  Dashboard mit `?bt_task=<id>` (Standard: leer), festes `tag` je Aufgabe. Bei Erledigen,
+  Dashboard mit `?bt_task=<id>` (Standard: leer); dort zeigt die Karte ein kleines Fenster
+  zur Aufgabe mit „Erledigt" als Hauptknopf, dazu Überspringen, Bearbeiten, Notizen und
+  Unteraufgaben (1.3.1; nicht direkt den Bearbeiten-Dialog). Festes `tag` je Aufgabe. Bei Erledigen,
   Überspringen, Terminänderung und Löschen wird die Nachricht genau auf den Geräten entfernt,
   die sie bekommen haben (persistiert in `meta.active_pushes`). Android: `priority: high`,
   bewusst kein `ttl: 0` (Geräte ohne Verbindung würden die Erinnerung sonst nie erhalten).

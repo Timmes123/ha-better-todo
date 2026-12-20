@@ -312,7 +312,8 @@ Reminders sent to the **Companion App** (`mobile_app_…` services) can do more 
 - **Mark done** completes the task straight from the notification. If someone else already
   completed or skipped it, the button does nothing, so a recurring task never loses its
   next occurrence.
-- **Tapping** the reminder opens the task on the dashboard chosen above.
+- **Tapping** the reminder opens the task on the dashboard chosen above, in a small window
+  with its notes and subtasks and the buttons *Done*, *Skip* and *Edit*.
 - Once the task is completed, skipped, rescheduled or deleted, no matter where, its
   reminder **disappears from every phone** that received it.
 
